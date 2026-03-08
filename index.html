@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>사업자등록증 승인관리 - Admin Dashboard</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
+
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+        body { background-color: #F1F5F9; font-family: 'Pretendard', sans-serif; }
+        .table-container { overflow-x: auto; scrollbar-width: thin; }
+        .table-container::-webkit-scrollbar { height: 8px; }
+        .table-container::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+        
+        /* 달력 커스텀 스타일 */
+        .flatpickr-day.selected { background: #3B82F6 !important; border-color: #3B82F6 !important; }
+    </style>
+</head>
+<body class="p-8">
+
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold text-slate-800 tracking-tight">사업자등록증 승인관리</h1>
+        <button class="bg-[#334155] text-white px-6 py-3 rounded-lg shadow-md hover:bg-slate-700 transition">
+            <i class="fas fa-search mr-2"></i> 조회
+        </button>
+    </div>
+
+    <div class="bg-white p-7 rounded-2xl shadow-sm mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-6">
+            <div>
+                <label class="block text-sm font-semibold text-slate-800 mb-2">닉네임</label>
+                <input type="text" placeholder="입력" class="w-full border border-slate-300 rounded-md p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-800 mb-2">휴대폰번호</label>
+                <input type="text" placeholder="입력" class="w-full border border-slate-300 rounded-md p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-800 mb-2">사업자등록증 등록여부</label>
+                <select class="w-full border border-slate-300 rounded-md p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-white">
+                    <option>전체</option>
+                    <option>미등록</option>
+                    <option>등록완료</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="flex items-center space-x-4 text-sm font-semibold text-slate-800">
+            <span>기간조회</span>
+            <select class="border border-slate-300 rounded-md px-3 py-2 bg-white font-normal outline-none">
+                <option>요청일시</option>
+                <option>처리일시</option>
+            </select>
+            
+            <div id="start-date-picker" class="flex items-center border border-slate-300 rounded-md px-3 py-2 bg-white cursor-pointer hover:bg-slate-50 transition">
+                <span class="text-slate-400 font-normal mr-2">yyyy.mm.dd</span>
+                <i class="far fa-calendar-alt text-slate-400"></i>
+            </div>
+            
+            <span class="text-slate-300 font-normal">~</span>
+            
+            <div id="end-date-picker" class="flex items-center border border-slate-300 rounded-md px-3 py-2 bg-white cursor-pointer hover:bg-slate-50 transition">
+                <span class="text-slate-400 font-normal mr-2">yyyy.mm.dd</span>
+                <i class="far fa-calendar-alt text-slate-400"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+        <div class="px-6 py-5 flex items-center border-b border-slate-100">
+            <span class="text-slate-800 font-bold mr-4">총 20건</span>
+            <select class="border border-slate-300 rounded-md px-2 py-1 text-sm mr-2 outline-none">
+                <option>10</option>
+                <option>20</option>
+                <option>50</option>
+            </select>
+            <span class="text-sm">건씩 보기</span>
+            <div class="ml-auto space-x-2">
+                <button class="border border-red-200 text-red-600 px-4 py-2 rounded-md hover:bg-red-50 text-sm font-medium transition">선택 반려</button>
+                <button class="bg-slate-800 text-white px-4 py-2 rounded-md hover:bg-slate-900 text-sm font-medium transition">선택 승인</button>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table class="w-full min-w-[1600px] text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-50 text-slate-500 text-sm font-bold border-b border-slate-200">
+                        <th class="px-6 py-4 w-12"><input type="checkbox" class="w-4 h-4 rounded border-slate-300 text-blue-500"></th>
+                        <th class="px-4 py-4 w-16">번호</th>
+                        <th class="px-4 py-4">닉네임</th>
+                        <th class="px-4 py-4">휴대폰번호</th>
+                        <th class="px-4 py-4">사업자등록번호</th>
+                        <th class="px-4 py-4">대표자 성명</th>
+                        <th class="px-4 py-4">상호</th>
+                        <th class="px-4 py-4">개업일자</th>
+                        <th class="px-4 py-4">이미지</th>
+                        <th class="px-4 py-4">등록상태</th>
+                        <th class="px-4 py-4">요청일시</th>
+                        <th class="px-4 py-4">처리일시</th>
+                        <th class="px-4 py-4 text-center">관리</th>
+                    </tr>
+                </thead>
+                <tbody class="text-sm text-slate-700 divide-y divide-slate-100" id="table-body">
+                    </tbody>
+            </table>
+        </div>
+
+        <div class="py-6 flex justify-center space-x-2">
+            <button class="w-8 h-8 rounded-md bg-blue-500 text-white font-bold">1</button>
+            <button class="w-8 h-8 rounded-md border border-slate-300 text-slate-600 hover:bg-slate-50 transition">2</button>
+        </div>
+    </div>
+
+    <script>
+        // 1. 샘플 데이터 렌더링
+        const tableBody = document.getElementById('table-body');
+        const sampleRows = Array.from({ length: 10 }, (_, i) => {
+            const id = 20 - i;
+            let status, badgeClass;
+            if (i % 3 === 0) {
+                status = "승인대기";
+                badgeClass = "bg-blue-100 text-blue-700";
+            } else if (i % 3 === 1) {
+                status = "승인";
+                badgeClass = "bg-green-100 text-green-700";
+            } else {
+                status = "반려";
+                badgeClass = "bg-red-100 text-red-700";
+            }
+
+            return `
+                <tr class="hover:bg-blue-50/30 transition">
+                    <td class="px-6 py-4"><input type="checkbox" class="w-4 h-4 rounded border-slate-300 text-blue-500"></td>
+                    <td class="px-4 py-4">${id}</td>
+                    <td class="px-4 py-4 font-semibold text-slate-900">사용자 ${id}</td>
+                    <td class="px-4 py-4">010-1234-${1000 + i}</td>
+                    <td class="px-4 py-4 text-slate-500">123-45-67890</td>
+                    <td class="px-4 py-4">대표자 ${id}</td>
+                    <td class="px-4 py-4">상호명 ${id}</td>
+                    <td class="px-4 py-4">2023.10.01</td>
+                    <td class="px-4 py-4 text-blue-500 font-bold underline cursor-pointer hover:text-blue-700 transition">보기</td>
+                    <td class="px-4 py-4">
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${badgeClass}">${status}</span>
+                    </td>
+                    <td class="px-4 py-4 text-xs text-slate-500 leading-tight">2024.01.26<br>11:30:22</td>
+                    <td class="px-4 py-4 text-xs text-slate-500 leading-tight">${status === '승인대기' ? '-' : '2024.01.26<br>12:00:00'}</td>
+                    <td class="px-4 py-4">
+                        <div class="flex justify-center space-x-2">
+                            ${status === '승인대기' ? `
+                                <button class="bg-blue-600 text-white px-3 py-1.5 rounded text-[11px] font-bold hover:bg-blue-700 shadow-sm">승인</button>
+                                <button class="border border-red-500 text-red-500 px-3 py-1.5 rounded text-[11px] font-bold hover:bg-red-50">반려</button>
+                            ` : ''}
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+        tableBody.innerHTML = sampleRows;
+
+        // 2. 달력 기능 연결 (Flatpickr)
+        const fpConfig = {
+            locale: "ko",
+            dateFormat: "Y.m.d",
+            allowInput: true,
+            onChange: function(selectedDates, dateStr, instance) {
+                const textSpan = instance.element.querySelector('span');
+                textSpan.innerText = dateStr;
+                textSpan.classList.remove('text-slate-400');
+                textSpan.classList.add('text-slate-900');
+            }
+        };
+
+        flatpickr("#start-date-picker", fpConfig);
+        flatpickr("#end-date-picker", fpConfig);
+    </script>
+</body>
+</html>
